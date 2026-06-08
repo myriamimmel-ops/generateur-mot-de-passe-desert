@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MYMY SECUR — Générateur Désert</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Cabin:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand:      #f2e0c0;
+    --sand-dark: #e8c898;
+    --brown:     #3d1f08;
+    --brown-mid: #6b3a18;
+    --brown-lt:  #9c5e2a;
+    --amber:     #c8780a;
+    --cream:     #faf4e8;
+    --card-bg:   rgba(250,244,232,0.96);
+    --text:      #2a1505;
+    --muted:     #8a6040;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Cabin', sans-serif;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    color: var(--text);
+  }
+
+  /* ── Full-page desert background (CSS gradient simulating the photo) ── */
+  .bg-desert {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      /* sky haze top */
+      radial-gradient(ellipse at 50% -10%, rgba(255,200,100,0.55) 0%, transparent 55%),
+      /* warm glow right */
+      radial-gradient(ellipse at 90% 20%, rgba(220,140,60,0.4) 0%, transparent 45%),
+      /* dune shadows bottom */
+      radial-gradient(ellipse at 30% 100%, rgba(100,45,10,0.7) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(120,55,15,0.5) 0%, transparent 40%),
+      /* base warm gradient */
+      linear-gradient(
+        180deg,
+        #d4956a 0%,
+        #c87840 18%,
+        #b86830 30%,
+        #a85c28 45%,
+        #8a4820 60%,
+        #6e3818 75%,
+        #4a2410 88%,
+        #3a1c08 100%
+      );
+  }
+
+  /* Desert texture grain */
+  .bg-desert::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.07'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+
+  /* Dune silhouettes */
+  .dunes {
+    position: fixed;
+    bottom: 0; left: 0;
+    width: 100%; height: 45%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Cactus SVG right */
+  .cactus-r {
+    position: fixed;
+    right: 2%;
+    bottom: 0;
+    height: 75vh;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.85;
+  }
+
+  /* Cactus SVG left */
+  .cactus-l {
+    position: fixed;
+    left: 0%;
+    bottom: 0;
+    height: 45vh;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.6;
+  }
+
+  /* Sun glow */
+  .sun-glow {
+    position: fixed;
+    top: -60px; left: 50%;
+    transform: translateX(-50%);
+    width: 500px; height: 260px;
+    background: radial-gradient(ellipse, rgba(255,210,100,0.45) 0%,
+                rgba(240,160,60,0.2) 35%, transparent 70%);
+    z-index: 1;
+    pointer-events: none;
+    animation: sunBreath 6s ease-in-out infinite alternate;
+  }
+
+  @keyframes sunBreath {
+    from { opacity: 0.7; transform: translateX(-50%) scaleX(1); }
+    to   { opacity: 1;   transform: translateX(-50%) scaleX(1.08); }
+  }
+
+  /* ── Page layout ── */
+  .page {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 16px 80px;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .cactus-icon {
+    font-size: 1.8rem;
+    display: block;
+    margin-bottom: 6px;
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4));
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: clamp(2.8rem, 8vw, 4.8rem);
+    line-height: 0.92;
+    color: var(--brown);
+    text-shadow: 2px 4px 0 rgba(255,200,100,0.5), 0 2px 20px rgba(255,180,60,0.3);
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+
+  .header h1 span { color: var(--brown-mid); }
+
+  .header-sub {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: rgba(58,28,8,0.8);
+    letter-spacing: 0.08em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .header-sub::before, .header-sub::after {
+    content: '◆';
+    font-size: 0.55rem;
+    color: var(--brown-mid);
+  }
+
+  /* ── Main card ── */
+  .card {
+    background: var(--card-bg);
+    border-radius: 18px;
+    padding: 28px 28px 24px;
+    width: 100%;
+    max-width: 540px;
+    box-shadow:
+      0 8px 40px rgba(60,20,5,0.4),
+      0 2px 0 rgba(255,220,140,0.3) inset,
+      0 -1px 0 rgba(0,0,0,0.1) inset;
+    animation: fadeUp 0.8s ease 0.1s both;
+    margin-bottom: 16px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Password output ── */
+  .pw-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--brown-mid);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pw-box {
+    background: var(--sand);
+    border-radius: 10px;
+    padding: 18px 16px 18px 22px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    border: 1.5px solid var(--sand-dark);
+    min-height: 68px;
+  }
+
+  .pw-text {
+    flex: 1;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 1.55rem;
+    color: var(--brown);
+    letter-spacing: 0.02em;
+    word-break: break-all;
+    line-height: 1.3;
+  }
+
+  .pw-placeholder {
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.1rem;
+    color: rgba(61,31,8,0.3);
+  }
+
+  /* char colors */
+  .cw  { color: var(--brown); }          /* desert word */
+  .cn  { color: #c05a10; font-weight:700; } /* number — ember */
+  .cs  { color: #7a2e10; }               /* symbol — dark red */
+
+  .btn-copy-sm {
+    background: var(--sand-dark);
+    border: 1.5px solid rgba(107,58,24,0.2);
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    color: var(--brown-mid);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    transition: background 0.2s, color 0.2s;
+    min-width: 60px;
+    font-family: 'Cabin', sans-serif;
+  }
+
+  .btn-copy-sm:hover  { background: var(--brown-mid); color: var(--cream); }
+  .btn-copy-sm.copied { background: #2a6e30; color: #fff; border-color: #2a6e30; }
+
+  /* ── Strength ── */
+  .strength-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+  }
+
+  .strength-title {
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--brown-mid);
+  }
+
+  .strength-word {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: color 0.3s;
+  }
+
+  /* Segmented bar — 5 cells with gradient colors */
+  .seg-bar {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+  }
+
+  .seg {
+    flex: 1;
+    height: 8px;
+    border-radius: 3px;
+    background: #d8c8a8;
+    transition: background 0.35s, transform 0.3s;
+  }
+  .seg.lit { transform: scaleY(1.25); transform-origin: bottom; }
+
+  /* ── Divider ── */
+  .divider {
+    border: none;
+    border-top: 1.5px solid var(--sand-dark);
+    margin: 4px 0 20px;
+  }
+
+  /* ── Options section ── */
+  .opt-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--brown);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  /* Length slider */
+  .opt-row {
+    margin-bottom: 18px;
+  }
+
+  .opt-row-label {
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    height: 4px;
+    background: linear-gradient(90deg, var(--amber), var(--brown-mid));
+    border-radius: 99px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f5d080, var(--amber));
+    border: 3px solid var(--brown);
+    box-shadow: 0 2px 8px rgba(60,20,5,0.4);
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+  .len-val {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 1.4rem;
+    color: var(--brown);
+    min-width: 32px;
+    text-align: right;
+  }
+
+  /* Checkboxes grid */
+  .checks-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .chk-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .chk-item input { display: none; }
+
+  .chk-box {
+    width: 24px; height: 24px;
+    border: 2px solid var(--sand-dark);
+    background: var(--sand);
+    border-radius: 6px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.18s, border-color 0.18s;
+    font-size: 0.8rem;
+    color: transparent;
+  }
+
+  .chk-item input:checked + .chk-box {
+    background: var(--brown);
+    border-color: var(--brown);
+    color: #fff;
+  }
+
+  .chk-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chk-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--brown);
+  }
+
+  .chk-sample {
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    font-style: italic;
+  }
+
+  /* ── Generate button ── */
+  .btn-gen {
+    width: 100%;
+    margin-top: 22px;
+    padding: 17px 24px;
+    background: var(--brown);
+    color: var(--sand);
+    border: none;
+    border-radius: 10px;
+    font-family: 'Cabin', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 4px 0 var(--brown-mid), 0 6px 20px rgba(60,20,5,0.3);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .btn-gen:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 var(--brown-mid), 0 10px 24px rgba(60,20,5,0.35);
+  }
+
+  .btn-gen:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--brown-mid), 0 3px 10px rgba(60,20,5,0.3);
+  }
+
+  .btn-gen.generating { animation: genPulse 0.3s ease; }
+
+  @keyframes genPulse {
+    0%, 100% { transform: scale(1); }
+    50%       { transform: scale(0.97); }
+  }
+
+  /* ── About card ── */
+  .about-card {
+    background: rgba(250,244,232,0.9);
+    border-radius: 14px;
+    padding: 20px 22px;
+    width: 100%;
+    max-width: 540px;
+    box-shadow: 0 4px 20px rgba(60,20,5,0.25);
+    animation: fadeUp 0.8s ease 0.25s both;
+    margin-bottom: 28px;
+  }
+
+  .about-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--brown);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .about-body {
+    font-size: 0.83rem;
+    color: var(--brown-mid);
+    line-height: 1.6;
+  }
+
+  /* ── Footer badges ── */
+  .footer-badges {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-width: 540px;
+    animation: fadeUp 0.8s ease 0.4s both;
+  }
+
+  .badge {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: rgba(250,244,232,0.9);
+  }
+
+  .badge-icon {
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+    filter: drop-shadow(0 1px 3px rgba(0,0,0,0.4));
+  }
+
+  .badge-text strong {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+  }
+
+  .badge-text span {
+    font-size: 0.72rem;
+    opacity: 0.85;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  }
+
+  /* ── Footer tagline ── */
+  .footer-tag {
+    margin-top: 20px;
+    font-size: 0.78rem;
+    color: rgba(250,244,232,0.7);
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ── Warning ── */
+  .warn {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 9px 13px;
+    background: rgba(180,60,20,0.1);
+    border-left: 3px solid #c04010;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #8a3010;
+    letter-spacing: 0.04em;
+  }
+
+  .warn.show { display: flex; }
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="bg-desert"></div>
+<div class="sun-glow"></div>
+
+<!-- SVG Dunes -->
+<svg class="dunes" viewBox="0 0 1440 400" preserveAspectRatio="none">
+  <path d="M0,400 Q180,280 360,330 Q540,380 720,290 Q900,210 1080,310 Q1260,390 1440,300 L1440,400Z"
+        fill="rgba(74,36,16,0.55)"/>
+  <path d="M0,400 Q200,330 400,360 Q600,390 800,340 Q1000,295 1200,355 Q1340,390 1440,360 L1440,400Z"
+        fill="rgba(46,22,8,0.7)"/>
+  <path d="M0,400 Q300,370 500,385 Q700,400 900,378 Q1100,358 1440,388 L1440,400Z"
+        fill="rgba(30,14,4,0.9)"/>
+</svg>
+
+<!-- Cactus right (SVG) -->
+<svg class="cactus-r" viewBox="0 0 160 500" fill="none">
+  <!-- trunk -->
+  <rect x="68" y="60" width="24" height="430" rx="12" fill="#2d5a1a"/>
+  <!-- arm right -->
+  <rect x="92" y="160" width="48" height="16" rx="8" fill="#2d5a1a"/>
+  <rect x="124" y="100" width="16" height="80" rx="8" fill="#2d5a1a"/>
+  <!-- arm left -->
+  <rect x="20" y="210" width="48" height="16" rx="8" fill="#2d5a1a"/>
+  <rect x="20" y="150" width="16" height="80" rx="8" fill="#2d5a1a"/>
+  <!-- spines -->
+  <g stroke="#c8a060" stroke-width="1.5" opacity="0.6">
+    <line x1="68" y1="120" x2="58" y2="114"/><line x1="92" y1="120" x2="102" y2="114"/>
+    <line x1="68" y1="180" x2="58" y2="174"/><line x1="92" y1="180" x2="102" y2="174"/>
+    <line x1="68" y1="240" x2="58" y2="234"/><line x1="92" y1="240" x2="102" y2="234"/>
+    <line x1="68" y1="300" x2="58" y2="294"/><line x1="92" y1="300" x2="102" y2="294"/>
+  </g>
+  <!-- top flower -->
+  <circle cx="80" cy="58" r="14" fill="#4a8a28"/>
+  <circle cx="80" cy="58" r="8"  fill="#f5d060"/>
+</svg>
+
+<!-- Cactus left (smaller) -->
+<svg class="cactus-l" viewBox="0 0 100 320" fill="none">
+  <rect x="42" y="40" width="16" height="270" rx="8" fill="#3a6a22"/>
+  <rect x="58" y="110" width="32" height="11" rx="5.5" fill="#3a6a22"/>
+  <rect x="74" y="72" width="11" height="52" rx="5.5" fill="#3a6a22"/>
+  <rect x="10" y="140" width="32" height="11" rx="5.5" fill="#3a6a22"/>
+  <rect x="10" y="98" width="11" height="56" rx="5.5" fill="#3a6a22"/>
+  <circle cx="50" cy="38" r="10" fill="#4a8030"/>
+  <circle cx="50" cy="38" r="6"  fill="#f0c840"/>
+</svg>
+
+<div class="page">
+
+  <!-- Header -->
+  <header class="header">
+    <span class="cactus-icon">🌵</span>
+    <h1>Générateur<br><span>de Mot de Passe</span></h1>
+    <p class="header-sub">Des mots de passe uniques inspirés des déserts arides</p>
+  </header>
+
+  <!-- Main card -->
+  <div class="card">
+
+    <!-- Output -->
+    <p class="pw-label">🏔 Votre mot de passe</p>
+    <div class="pw-box">
+      <div class="pw-text" id="pwOut">
+        <span class="pw-placeholder">Cliquez sur Générer…</span>
+      </div>
+      <button class="btn-copy-sm" id="btnCopy" onclick="copier()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="9" y="9" width="13" height="13" rx="2"/>
+          <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+        </svg>
+        <span id="copyLabel">COPIER</span>
+      </button>
+    </div>
+
+    <!-- Strength bar -->
+    <div class="strength-label-row">
+      <span class="strength-title">Force du mot de passe</span>
+      <span class="strength-word" id="swWord" style="color:#aaa">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L8 7H3l3.5 3L5 15l7-4 7 4-1.5-5L21 7h-5z"/>
+        </svg>
+        <span id="swLabel">—</span>
+      </span>
+    </div>
+    <div class="seg-bar" id="segBar">
+      <div class="seg" id="s1"></div>
+      <div class="seg" id="s2"></div>
+      <div class="seg" id="s3"></div>
+      <div class="seg" id="s4"></div>
+      <div class="seg" id="s5"></div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- Options -->
+    <p class="opt-title">🌵 Options</p>
+
+    <!-- Length -->
+    <div class="opt-row">
+      <span class="opt-row-label">Longueur du mot de passe</span>
+      <div class="slider-wrap">
+        <input type="range" id="lenRange" min="8" max="20" value="13"
+               aria-label="Longueur">
+        <span class="len-val" id="lenVal">13</span>
+      </div>
+    </div>
+
+    <!-- Checkboxes -->
+    <div class="checks-grid">
+
+      <label class="chk-item">
+        <input type="checkbox" id="cDig" checked>
+        <div class="chk-box">✓</div>
+        <div class="chk-text">
+          <span class="chk-label">Ajouter des chiffres</span>
+          <span class="chk-sample">123</span>
+        </div>
+      </label>
+
+      <label class="chk-item">
+        <input type="checkbox" id="cSym" checked>
+        <div class="chk-box">✓</div>
+        <div class="chk-text">
+          <span class="chk-label">Caractères spéciaux</span>
+          <span class="chk-sample">!@#$%&*</span>
+        </div>
+      </label>
+
+      <label class="chk-item">
+        <input type="checkbox" id="cUp" checked>
+        <div class="chk-box">✓</div>
+        <div class="chk-text">
+          <span class="chk-label">Majuscules</span>
+          <span class="chk-sample">A–Z</span>
+        </div>
+      </label>
+
+      <label class="chk-item">
+        <input type="checkbox" id="cDbl">
+        <div class="chk-box">✓</div>
+        <div class="chk-text">
+          <span class="chk-label">Deux déserts</span>
+          <span class="chk-sample">Sahara-Gobi</span>
+        </div>
+      </label>
+
+    </div>
+
+    <!-- Generate button -->
+    <button class="btn-gen" id="btnGen" onclick="generer()">
+      🌵 &nbsp; Générer un mot de passe
+    </button>
+
+    <!-- Warning -->
+    <div class="warn" id="warnBox">
+      <span>⚠</span><span id="warnMsg">Activez au moins une option.</span>
+    </div>
+
+  </div>
+
+  <!-- About card -->
+  <div class="about-card">
+    <p class="about-title">🏔 À propos</p>
+    <p class="about-body">
+      Ce générateur crée des mots de passe sécurisés à partir de vrais noms de déserts du monde entier —
+      Sahara, Gobi, Atacama, Namib… — enrichis de chiffres et de caractères spéciaux pour une sécurité renforcée.
+    </p>
+  </div>
+
+  <!-- Footer badges -->
+  <div class="footer-badges">
+    <div class="badge">
+      <span class="badge-icon">🔒</span>
+      <div class="badge-text">
+        <strong>100% Sécurisé</strong>
+        <span>Génération locale,<br>rien n'est stocké</span>
+      </div>
+    </div>
+    <div class="badge">
+      <span class="badge-icon">🌵</span>
+      <div class="badge-text">
+        <strong>Unique</strong>
+        <span>Basé sur des noms<br>de déserts réels</span>
+      </div>
+    </div>
+    <div class="badge">
+      <span class="badge-icon">🛡</span>
+      <div class="badge-text">
+        <strong>Robuste</strong>
+        <span>Combinaison de mots,<br>chiffres et symboles</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="footer-tag">
+    Protégé comme le désert, fort comme vos secrets. &nbsp;🌵
+  </p>
+
+</div>
+
+<script>
+  // ── Vrais noms de déserts du monde entier ──────────────────────────────────
+  const DESERTS = [
+    // Afrique
+    'Sahara','Namib','Kalahari','Danakil','Ogaden','Chalbi','Ténéré',
+    // Asie
+    'Gobi','Karakum','Kyzylkum','Taklamakan','Thar','Rub-al-Khali','Lout',
+    'Sinaï','Negev','Karakalpak','Dashti-Kavir','Dashti-Lut',
+    // Amériques
+    'Atacama','Patagonie','Sonora','Mojave','Chihuahua','Sechura',
+    'Altiplano','Colorado','GreatBasin','BlackRock',
+    // Océanie
+    'Simpson','Gibson','Tanami','VictoriaGrande','Pintupi','Nullarbor',
+    // Europe / polaire
+    'Karakum','Aralkum','Ustyurt',
+    // Autres emblématiques
+    'Arizona','Nevada','Wadi','Rann','Lout','Wahiba',
+  ];
+
+  const SYMBOLS = '!@#$%&*?+-';
+  let pwd = '';
+
+  // Slider
+  const rangeEl = document.getElementById('lenRange');
+  const lenValEl = document.getElementById('lenVal');
+  rangeEl.addEventListener('input', () => {
+    lenValEl.textContent = rangeEl.value;
+  });
+
+  function rndInt(n) {
+    const b = new Uint32Array(1);
+    crypto.getRandomValues(b);
+    return b[0] % n;
+  }
+
+  function rndChar(s) { return s[rndInt(s.length)]; }
+
+  function generer() {
+    const addDig = document.getElementById('cDig').checked;
+    const addSym = document.getElementById('cSym').checked;
+    const addUp  = document.getElementById('cUp').checked;
+    const addDbl = document.getElementById('cDbl').checked;
+    const targetLen = parseInt(rangeEl.value);
+
+    // Pick desert name(s)
+    let word = DESERTS[rndInt(DESERTS.length)];
+    if (addDbl) {
+      let w2;
+      do { w2 = DESERTS[rndInt(DESERTS.length)]; } while (w2 === word);
+      word = word + w2;
+    }
+
+    // Capitalise first letter
+    let base = word.charAt(0).toUpperCase() + word.slice(1);
+
+    // Pad or trim to approach targetLen
+    // We'll add numbers and symbols to fill remaining length
+    const remaining = Math.max(0, targetLen - base.length);
+    let extras = [];
+
+    // Always add at least some numbers if enabled
+    const numCount = addDig ? Math.max(1, Math.min(4, Math.floor(remaining * 0.5))) : 0;
+    const symCount = addSym ? Math.max(1, remaining - numCount) : 0;
+
+    for (let i = 0; i < numCount; i++) extras.push({ c: String(rndInt(10)), t: 'n' });
+    for (let i = 0; i < symCount; i++) extras.push({ c: rndChar(SYMBOLS), t: 's' });
+
+    // Shuffle extras
+    for (let i = extras.length - 1; i > 0; i--) {
+      const j = rndInt(i + 1);
+      [extras[i], extras[j]] = [extras[j], extras[i]];
+    }
+
+    // Build final password
+    // Format: [word][numbers][symbols] mixed
+    let finalArr = [...base].map(c => ({ c, t: 'w' }));
+    finalArr = [...finalArr, ...extras];
+
+    // If uppercase enabled, randomly uppercase some letters in the word
+    if (addUp) {
+      finalArr = finalArr.map(item => {
+        if (item.t === 'w' && /[a-z]/.test(item.c) && rndInt(3) === 0) {
+          return { c: item.c.toUpperCase(), t: 'w' };
+        }
+        return item;
+      });
+    }
+
+    // Trim to target length if too long
+    if (finalArr.length > targetLen) finalArr = finalArr.slice(0, targetLen);
+
+    pwd = finalArr.map(x => x.c).join('');
+
+    // Render
+    renderPwd(finalArr);
+    evalForce(pwd);
+
+    document.getElementById('warnBox').classList.remove('show');
+    document.getElementById('btnCopy').classList.remove('copied');
+    document.getElementById('copyLabel').textContent = 'COPIER';
+
+    const btn = document.getElementById('btnGen');
+    btn.classList.add('generating');
+    setTimeout(() => btn.classList.remove('generating'), 300);
+  }
+
+  function renderPwd(arr) {
+    // Inject keyframe once
+    if (!document.getElementById('kf-rise')) {
+      const s = document.createElement('style');
+      s.id = 'kf-rise';
+      s.textContent = '@keyframes rise{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}';
+      document.head.appendChild(s);
+    }
+    document.getElementById('pwOut').innerHTML = arr.map((item, i) => {
+      const cls = item.t === 'n' ? 'cn' : item.t === 's' ? 'cs' : 'cw';
+      return `<span class="${cls}" style="animation:rise .07s ${i * 22}ms both">${item.c}</span>`;
+    }).join('');
+  }
+
+  function evalForce(p) {
+    // Count unique char types
+    const hasLow = /[a-z]/.test(p);
+    const hasUp  = /[A-Z]/.test(p);
+    const hasDig = /[0-9]/.test(p);
+    const hasSym = /[!@#$%&*?+\-]/.test(p);
+    const types = [hasLow, hasUp, hasDig, hasSym].filter(Boolean).length;
+
+    let cs = 0;
+    if (hasLow) cs += 26;
+    if (hasUp)  cs += 26;
+    if (hasDig) cs += 10;
+    if (hasSym) cs += 10;
+
+    const entropy = p.length * Math.log2(cs || 1);
+    const pen = types < 2 ? 12 : 0;
+    const eff = entropy - pen;
+
+    let level, label, colors;
+    const SEG_COLORS = ['#d44820', '#e07020', '#c8a020', '#7aaa20', '#2a8a20'];
+
+    if      (eff < 28) { level=1; label='FAIBLE';    colors=SEG_COLORS.slice(0,1); }
+    else if (eff < 40) { level=2; label='MOYEN';     colors=SEG_COLORS.slice(0,2); }
+    else if (eff < 55) { level=3; label='CORRECT';   colors=SEG_COLORS.slice(0,3); }
+    else if (eff < 70) { level=4; label='FORT';      colors=SEG_COLORS.slice(0,4); }
+    else               { level=5; label='TRÈS FORT'; colors=SEG_COLORS.slice(0,5); }
+
+    // Update segments
+    for (let i = 1; i <= 5; i++) {
+      const el = document.getElementById('s' + i);
+      if (i <= level) {
+        el.style.background = SEG_COLORS[i - 1];
+        el.classList.add('lit');
+      } else {
+        el.style.background = '#d8c8a8';
+        el.classList.remove('lit');
+      }
+    }
+
+    const wordEl = document.getElementById('swWord');
+    const color  = SEG_COLORS[level - 1];
+    wordEl.style.color = color;
+    document.getElementById('swLabel').textContent = label;
+  }
+
+  function copier() {
+    if (!pwd) return;
+    navigator.clipboard.writeText(pwd).then(() => {
+      const btn = document.getElementById('btnCopy');
+      btn.classList.add('copied');
+      document.getElementById('copyLabel').textContent = 'COPIÉ ✓';
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        document.getElementById('copyLabel').textContent = 'COPIER';
+      }, 2500);
+    });
+  }
+
+  // Generate on load
+  generer();
+</script>
+</body>
+</html>
